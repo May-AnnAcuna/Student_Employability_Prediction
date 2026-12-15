@@ -1,0 +1,206 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Student Records — Admin{% endblock %}
+
+{% block page_styles %}
+<style>
+    .filter-card {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .filter-group.small {
+        flex: 0 0 210px;
+        min-width: 180px;
+    }
+
+    .filter-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #880e4f;
+    }
+
+    .filter-input,
+    .filter-select {
+        padding: 10px 14px;
+        border: 1.5px solid #f8bbd0;
+        border-radius: 12px;
+        font-size: 13px;
+        font-family: 'Poppins', sans-serif;
+        background: #fff9fb;
+        color: #4a1942;
+        outline: none;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        border-color: #f06292;
+        box-shadow: 0 0 0 3px rgba(240,98,146,0.14);
+        background: #fff;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 960px;
+    }
+
+    thead tr { background: #fff5f8; border-bottom: 2px solid #f8bbd0; }
+
+    thead th {
+        padding: 13px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        color: #880e4f;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    tbody tr { border-bottom: 1px solid #f8e1e9; transition: background 0.15s; }
+    tbody tr:hover { background: #fff5f8; }
+    tbody td { padding: 12px 14px; color: #4a1942; }
+
+    .sid-cell {
+        font-weight: 700;
+        color: #4a1942;
+        white-space: nowrap;
+    }
+
+    .name-cell {
+        font-weight: 600;
+        color: #ad1457;
+        white-space: nowrap;
+    }
+
+    .score-chip {
+        display: inline-block;
+        background: #fce4ec;
+        color: #ad1457;
+        font-size: 12px;
+        font-weight: 600;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 50%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-topbar">
+    <div>
+        <h1 class="page-title">Student Records</h1>
+        <p class="page-subtitle">Showing <strong>{{ records|length }}</strong> assessment record(s) across <strong>{{ total_students }}</strong> students</p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="/admin/students/add" class="btn btn-outline">➕ Add Student</a>
+        <a href="/admin/datasets/upload" class="btn btn-primary">📄 Dataset Upload</a>
+        <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">☰ Menu</button>
+    </div>
+</div>
+
+<!-- Filter Panel (matches screenshot toolbar) -->
+<div class="panel" style="padding: 20px 24px;">
+    <form method="GET" action="/history" class="filter-card">
+        <div class="filter-group">
+            <label class="filter-label" for="searchInput">Search</label>
+            <input
+                type="text"
+                id="searchInput"
+                name="q"
+                value="{{ search_query }}"
+                class="filter-input"
+                placeholder="Name or Student ID"
+            >
+        </div>
+
+        <div class="filter-group small">
+            <label class="filter-label" for="predSelect">Prediction Status</label>
+            <select id="predSelect" name="prediction" class="filter-select">
+                <option value="">All Predictions</option>
+                <option value="Employable" {% if pred_filter == 'Employable' %}selected{% endif %}>Employable</option>
+                <option value="LessEmployable" {% if pred_filter == 'LessEmployable' %}selected{% endif %}>LessEmployable</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">🔽 Apply</button>
+            <a href="/history" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Records Table -->
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Gen. App.</th>
+                    <th>Speaking</th>
+                    <th>Physical</th>
+                    <th>Mental</th>
+                    <th>Confidence</th>
+                    <th>Ideas</th>
+                    <th>Comm.</th>
+                    <th>Perf.</th>
+                    <th>Prediction</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td class="sid-cell">{{ record['student_id'] }}</td>
+                    <td class="name-cell">{{ record['full_name'] }}</td>
+                    <td><span class="score-chip">{{ record['general_appearance'] }}</span></td>
+                    <td><span class="score-chip">{{ record['manner_of_speaking'] }}</span></td>
+                    <td><span class="score-chip">{{ record['physical_condition'] }}</span></td>
+                    <td><span class="score-chip">{{ record['mental_alertness'] }}</span></td>
+                    <td><span class="score-chip">{{ record['self_confidence'] }}</span></td>
+                    <td><span class="score-chip">{{ record['ability_to_present_ideas'] }}</span></td>
+                    <td><span class="score-chip">{{ record['communication_skills'] }}</span></td>
+                    <td><span class="score-chip">{{ record['student_performance_rating'] }}</span></td>
+                    <td>
+                        <span class="badge {{ 'badge-green' if record['prediction'] == 'Employable' else 'badge-amber' }}">
+                            {{ record['prediction'] }}
+                        </span>
+                    </td>
+                    <td style="white-space: nowrap; color: #9e7b87; font-size: 12px;">{{ record['assessment_date'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="12" style="text-align: center; padding: 50px; color: #c48a9a;">
+                        No matching student records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

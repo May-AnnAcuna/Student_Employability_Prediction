@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My History — Employability Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            max-width: 860px;
+            margin: 0 auto 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(173,20,87,0.1);
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .navbar .brand {
+            font-size: 13px;
+            font-weight: 600;
+            color: #880e4f;
+        }
+
+        .nav-links { display: flex; gap: 6px; }
+
+        .nav-links a {
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 7px 16px;
+            border-radius: 50px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a.back {
+            color: #ad1457;
+            background: #fce4ec;
+        }
+
+        .nav-links a.back:hover { background: #f8bbd0; }
+
+        .nav-links a.logout {
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white;
+            box-shadow: 0 4px 12px rgba(173,20,87,0.25);
+        }
+
+        /* ── CARD ── */
+        .card {
+            max-width: 860px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.93);
+            backdrop-filter: blur(12px);
+            padding: 36px 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(173,20,87,0.12), 0 4px 16px rgba(173,20,87,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header { margin-bottom: 28px; }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #880e4f;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            font-size: 13px;
+            color: #9e7b87;
+        }
+
+        .divider {
+            width: 36px;
+            height: 3px;
+            background: linear-gradient(90deg, #f06292, #ad1457);
+            border-radius: 2px;
+            margin-top: 10px;
+        }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead tr {
+            background: linear-gradient(135deg, #f06292, #ad1457);
+        }
+
+        thead th {
+            padding: 13px 18px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        thead th:first-child { border-radius: 12px 0 0 0; }
+        thead th:last-child  { border-radius: 0 12px 0 0; }
+
+        tbody tr {
+            border-bottom: 1px solid #f8e1e9;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover { background: #fff5f8; }
+
+        tbody td {
+            padding: 13px 18px;
+            color: #4a1942;
+        }
+
+        tbody td:first-child {
+            font-weight: 600;
+            color: #c48a9a;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-amber {
+            background: #fff8e1;
+            color: #e65100;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 50px 20px;
+            color: #c48a9a;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <span class="brand">📋 My Prediction History</span>
+    <div class="nav-links">
+        <a href="/assess" class="back">← New Assessment</a>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+</nav>
+
+<div class="card">
+    <div class="card-header">
+        <h1>My Prediction History</h1>
+        <p class="sub">{{ session['student_name'] }} &nbsp;·&nbsp; ID: {{ session['student_id_no'] }}</p>
+        <div class="divider"></div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Prediction</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-green' if record['prediction'] == 'Employable' else 'badge-amber' }}">
+                            {{ record['prediction'] }}
+                        </span>
+                    </td>
+                    <td>{{ record['assessment_date'] }}</td>
+                </tr>
+                {% else %}
+                <tr class="empty-row">
+                    <td colspan="3">No assessment records yet. Take your first assessment!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

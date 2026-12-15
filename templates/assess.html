@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment — Employability Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            max-width: 760px;
+            margin: 0 auto 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.88);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(173,20,87,0.1);
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .navbar .welcome { font-size: 13px; font-weight: 600; color: #880e4f; }
+        .navbar .welcome span { color: #c48a9a; font-weight: 400; }
+        .nav-links { display: flex; gap: 6px; }
+
+        .nav-links a {
+            font-size: 12px; font-weight: 500; text-decoration: none;
+            padding: 7px 16px; border-radius: 50px; transition: all 0.2s;
+        }
+
+        .nav-links a.history { color: #ad1457; background: #fce4ec; }
+        .nav-links a.history:hover { background: #f8bbd0; }
+        .nav-links a.logout {
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white; box-shadow: 0 4px 12px rgba(173,20,87,0.25);
+        }
+
+        /* ── CARD ── */
+        .card {
+            max-width: 760px;
+            margin: 0 auto 24px;
+            background: rgba(255,255,255,0.93);
+            backdrop-filter: blur(12px);
+            padding: 38px 44px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(173,20,87,0.12), 0 4px 16px rgba(173,20,87,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header { text-align: center; margin-bottom: 30px; }
+
+        h1 { font-size: 21px; font-weight: 700; color: #880e4f; margin-bottom: 4px; }
+
+        .student-badge {
+            display: inline-block;
+            background: #fce4ec; color: #ad1457;
+            font-size: 12px; font-weight: 500;
+            padding: 4px 14px; border-radius: 50px; margin-top: 6px;
+        }
+
+        .divider {
+            width: 36px; height: 3px;
+            background: linear-gradient(90deg, #f06292, #ad1457);
+            border-radius: 2px; margin: 14px auto 0;
+        }
+
+        /* ── FORM GRID ── */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 11px; font-weight: 600; color: #ad1457;
+            margin-bottom: 7px; letter-spacing: 0.5px; text-transform: uppercase;
+        }
+
+        select {
+            padding: 11px 14px;
+            border: 1.5px solid #f8bbd0; border-radius: 12px;
+            font-size: 14px; font-family: 'Poppins', sans-serif;
+            background: #fff9fb; color: #4a1942;
+            outline: none; cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus {
+            border-color: #f06292;
+            box-shadow: 0 0 0 3px rgba(240,98,146,0.15);
+            background: #fff;
+        }
+
+        button {
+            width: 100%; margin-top: 30px; padding: 15px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white; border: none; border-radius: 50px;
+            font-size: 15px; font-weight: 600; font-family: 'Poppins', sans-serif;
+            cursor: pointer; letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(173,20,87,0.3);
+            transition: all 0.25s ease;
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(173,20,87,0.4); }
+
+        /* ── PREDICTION RESULT ── */
+        .result-box {
+            margin-top: 28px; padding: 24px;
+            border-radius: 16px; text-align: center;
+            animation: fadeUp 0.4s ease;
+        }
+
+        .result-box.employable {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1.5px solid #a5d6a7;
+        }
+
+        .result-box.less-employable {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border: 1.5px solid #ffe082;
+        }
+
+        .result-label {
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; opacity: 0.7;
+        }
+
+        .result-value { font-size: 28px; font-weight: 700; }
+
+        .result-box.employable .result-label  { color: #2e7d32; }
+        .result-box.employable .result-value  { color: #1b5e20; }
+        .result-box.less-employable .result-label { color: #e65100; }
+        .result-box.less-employable .result-value { color: #bf360c; }
+
+        /* ── SKILLS ANALYSIS ── */
+        .section-title {
+            font-size: 16px; font-weight: 700; color: #880e4f;
+            margin-bottom: 4px;
+        }
+
+        .section-sub {
+            font-size: 12px; color: #9e7b87; margin-bottom: 20px;
+        }
+
+        .skill-row {
+            display: flex; align-items: center;
+            gap: 12px; margin-bottom: 14px;
+        }
+
+        .skill-name {
+            width: 160px; flex-shrink: 0;
+            font-size: 12px; font-weight: 600; color: #4a1942;
+        }
+
+        .skill-bar-bg {
+            flex: 1; height: 10px;
+            background: #f8e1e9; border-radius: 50px; overflow: hidden;
+        }
+
+        .skill-bar-fill {
+            height: 100%; border-radius: 50px;
+            transition: width 1s ease;
+        }
+
+        .skill-score {
+            width: 90px; flex-shrink: 0; text-align: right;
+            font-size: 12px; font-weight: 600;
+        }
+
+        /* Score level colors */
+        .level-excellent { background: linear-gradient(90deg, #66bb6a, #43a047); }
+        .level-good      { background: linear-gradient(90deg, #9ccc65, #689f38); }
+        .level-fair      { background: linear-gradient(90deg, #ffa726, #f57c00); }
+        .level-poor      { background: linear-gradient(90deg, #ef5350, #c62828); }
+
+        .label-excellent { color: #2e7d32; }
+        .label-good      { color: #558b2f; }
+        .label-fair      { color: #e65100; }
+        .label-poor      { color: #c62828; }
+
+        /* ── RECOMMENDATIONS ── */
+        .rec-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+            margin-top: 4px;
+        }
+
+        .rec-card {
+            background: linear-gradient(135deg, #fff0f5, #fce4ec);
+            border: 1.5px solid #f8bbd0;
+            border-radius: 14px; padding: 16px 18px;
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+
+        .rec-icon {
+            font-size: 22px; flex-shrink: 0; margin-top: 2px;
+        }
+
+        .rec-skill {
+            font-size: 12px; font-weight: 700; color: #880e4f; margin-bottom: 4px;
+        }
+
+        .rec-text {
+            font-size: 12px; color: #6d3b4a; line-height: 1.5;
+        }
+
+        .all-strong {
+            text-align: center; padding: 24px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 14px; border: 1.5px solid #a5d6a7;
+            font-size: 14px; font-weight: 600; color: #2e7d32;
+        }
+
+        .msg-error {
+            text-align: center; font-size: 13px; margin-top: 16px;
+            padding: 10px 14px; border-radius: 10px;
+            background: #fce4ec; color: #c62828;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .rec-grid  { grid-template-columns: 1fr; }
+            .card { padding: 24px 18px; }
+            .skill-name { width: 110px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <span class="welcome">👋 Hello, <span>{{ session['student_name'] }}</span> &nbsp;·&nbsp; ID: {{ session['student_id_no'] }}</span>
+    <div class="nav-links">
+        <a href="/my-history" class="history">📋 My History</a>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+</nav>
+
+<!-- Assessment Form Card -->
+<div class="card">
+    <div class="card-header">
+        <h1>Employability Assessment</h1>
+        <span class="student-badge">Rate yourself in each category</span>
+        <div class="divider"></div>
+    </div>
+
+    <form action="/predict" method="POST">
+        <div class="form-grid">
+            {% set fields = [
+                ("GENERAL APPEARANCE",       "General Appearance"),
+                ("MANNER OF SPEAKING",        "Manner of Speaking"),
+                ("PHYSICAL CONDITION",        "Physical Condition"),
+                ("MENTAL ALERTNESS",          "Mental Alertness"),
+                ("SELF-CONFIDENCE",           "Self-Confidence"),
+                ("ABILITY TO PRESENT IDEAS",  "Ability to Present Ideas"),
+                ("COMMUNICATION SKILLS",      "Communication Skills"),
+                ("Student Performance Rating","Student Performance Rating")
+            ] %}
+
+            {% for field, lbl in fields %}
+            <div class="form-group {% if loop.last %}full{% endif %}">
+                <label>{{ lbl }}</label>
+                <select name="{{ field }}" required>
+                    <option value="">Select score</option>
+                    {% if field == "Student Performance Rating" %}
+                        {% for s in [3, 4, 5] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+                    {% else %}
+                        {% for s in [2, 3, 4, 5] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit">✨ Predict My Employability</button>
+    </form>
+
+    {% if error %}<p class="msg-error">{{ error }}</p>{% endif %}
+
+    <!-- Prediction Result -->
+    {% if prediction %}
+    <div class="result-box {{ 'employable' if prediction == 'Employable' else 'less-employable' }}">
+        <p class="result-label">Prediction Result</p>
+        <p class="result-value">
+            {{ '✅ Employable' if prediction == 'Employable' else '⚠️ Less Employable' }}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Skills Analysis + Recommendations (shown after prediction) -->
+{% if prediction and scores %}
+
+{% set analysis = [
+    ("GENERAL APPEARANCE",       "General Appearance",       "💼", "Work on professional appearance, grooming, and body language in interviews."),
+    ("MANNER OF SPEAKING",       "Manner of Speaking",       "🗣️", "Practice speaking with clarity, proper pace, and confident articulation."),
+    ("PHYSICAL CONDITION",       "Physical Condition",       "🏃", "Maintain an active, healthy lifestyle to boost your physical readiness."),
+    ("MENTAL ALERTNESS",         "Mental Alertness",         "🧠", "Sharpen focus through reading, problem-solving, and mindfulness exercises."),
+    ("SELF-CONFIDENCE",          "Self-Confidence",          "💪", "Join organizations, public speaking clubs, or practice mock interviews."),
+    ("ABILITY TO PRESENT IDEAS", "Ability to Present Ideas", "📊", "Practice structured presentations, storytelling, and idea framing techniques."),
+    ("COMMUNICATION SKILLS",     "Communication Skills",     "💬", "Take communication workshops and practice daily writing and speaking."),
+    ("Student Performance Rating","Academic Performance",    "📚", "Focus on improving grades, attendance, and overall academic standing.")
+] %}
+
+<!-- Skills Analysis Card -->
+<div class="card">
+    <div class="section-title">🔍 Skills Analysis</div>
+    <p class="section-sub">Your individual scores — see where you stand in each area</p>
+
+    {% for feature, label, icon, tip in analysis %}
+    {% set score = scores[feature] %}
+    {% if score == 5 %}
+        {% set level = "excellent" %} {% set level_lbl = "Excellent" %}
+    {% elif score == 4 %}
+        {% set level = "good" %} {% set level_lbl = "Good" %}
+    {% elif score == 3 %}
+        {% set level = "fair" %} {% set level_lbl = "Fair" %}
+    {% else %}
+        {% set level = "poor" %} {% set level_lbl = "Needs Work" %}
+    {% endif %}
+
+    <div class="skill-row">
+        <span class="skill-name">{{ label }}</span>
+        <div class="skill-bar-bg">
+            <div class="skill-bar-fill level-{{ level }}" style="width: {{ (score / 5 * 100)|int }}%;"></div>
+        </div>
+        <span class="skill-score label-{{ level }}">{{ score }}/5 · {{ level_lbl }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Personalized Recommendations Card -->
+{% set weak_skills = [] %}
+{% for feature, label, icon, tip in analysis %}
+    {% if scores[feature] <= 3 %}
+        {% set _ = weak_skills.append((label, icon, tip)) %}
+    {% endif %}
+{% endfor %}
+
+<div class="card">
+    <div class="section-title">💡 Personalized Recommendations</div>
+    <p class="section-sub">
+        {% if weak_skills %}
+            Focus on improving these {{ weak_skills|length }} area(s) to boost your employability
+        {% else %}
+            You're doing great across all areas! Keep it up.
+        {% endif %}
+    </p>
+
+    {% if weak_skills %}
+    <div class="rec-grid">
+        {% for label, icon, tip in weak_skills %}
+        <div class="rec-card">
+            <span class="rec-icon">{{ icon }}</span>
+            <div>
+                <p class="rec-skill">{{ label }}</p>
+                <p class="rec-text">{{ tip }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="all-strong">
+        🌟 All your skills are rated Good or Excellent! You are well-prepared for employment.
+    </div>
+    {% endif %}
+</div>
+
+{% endif %}
+
+</body>
+</html>

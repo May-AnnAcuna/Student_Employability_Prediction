@@ -1,0 +1,437 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ page_title }} — Admin{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.94);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 8px 28px rgba(173,20,87,0.08);
+        border: 1px solid rgba(255,255,255,0.85);
+    }
+
+    .stat-card .s-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #c48a9a;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-card .s-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #880e4f;
+        margin-top: 4px;
+        line-height: 1.1;
+    }
+
+    .chart-box {
+        height: 320px;
+        position: relative;
+    }
+
+    .charts-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    thead tr { background: linear-gradient(135deg, #f06292, #ad1457); }
+    thead th {
+        padding: 12px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child  { border-radius: 0 12px 0 0; }
+
+    tbody tr { border-bottom: 1px solid #f8e1e9; }
+    tbody tr:hover { background: #fff5f8; }
+    tbody td { padding: 11px 14px; color: #4a1942; }
+
+    .rank-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 50px;
+        background: #fce4ec;
+        color: #ad1457;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .weak-tag {
+        display: inline-block;
+        background: #fff8e1;
+        color: #e65100;
+        border: 1px solid #ffe082;
+        border-radius: 50px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 2px 3px 2px 0;
+    }
+
+    @media (max-width: 960px) {
+        .stat-row { grid-template-columns: repeat(2, 1fr); }
+        .charts-two { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-topbar">
+    <div>
+        <h1 class="page-title">{{ page_title }}</h1>
+        <p class="page-subtitle">{{ page_subtitle }}</p>
+    </div>
+    <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">☰ Menu</button>
+</div>
+
+<div class="stat-row">
+    <div class="stat-card">
+        <p class="s-label">Total Students</p>
+        <p class="s-value">{{ total_students }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="s-label">Assessments</p>
+        <p class="s-value">{{ total }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="s-label">Employable Rate</p>
+        <p class="s-value" style="color: #2e7d32;">{{ employable_pct }}%</p>
+    </div>
+    <div class="stat-card">
+        <p class="s-label">Less Employable</p>
+        <p class="s-value" style="color: #e65100;">{{ less_pct }}%</p>
+    </div>
+</div>
+
+{% if view == 'skills' %}
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Employable vs. Less Employable Skill Comparison</p>
+        <p class="panel-sub">Average scores (out of 5) across all 8 employability attributes</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="chart-box">
+        <canvas id="skillsCompareChart"></canvas>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Skill Breakdown Table</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Overall Avg</th>
+                    <th>Employable Avg</th>
+                    <th>Less Employable Avg</th>
+                    <th>Score Gap</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in skill_averages %}
+                <tr>
+                    <td style="font-weight: 600;">{{ s.label }}</td>
+                    <td>{{ s.avg }}/5</td>
+                    <td><span class="badge badge-green">{{ s.emp_avg }}/5</span></td>
+                    <td><span class="badge badge-amber">{{ s.less_avg }}/5</span></td>
+                    <td style="font-weight: 600; color: #ad1457;">+{{ (s.emp_avg - s.less_avg)|round(2) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif view == 'ranking' %}
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Student Ranking by Overall Skill Average</p>
+        <p class="panel-sub">Top-performing students appear first ({{ ranked_rows|length }} records)</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Overall Avg</th>
+                    <th>Comm. Skills</th>
+                    <th>Confidence</th>
+                    <th>Perf. Rating</th>
+                    <th>Prediction</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in ranked_rows %}
+                <tr>
+                    <td><span class="rank-pill">#{{ loop.index }}</span></td>
+                    <td style="font-weight: 600;">{{ r.student_id }}</td>
+                    <td style="font-weight: 600; color: #ad1457;">{{ r.full_name }}</td>
+                    <td style="font-weight: 700;">{{ r.avg_score }}/5</td>
+                    <td>{{ r.communication_skills }}/5</td>
+                    <td>{{ r.self_confidence }}/5</td>
+                    <td>{{ r.student_performance_rating }}/5</td>
+                    <td>
+                        <span class="badge {{ 'badge-green' if r.prediction == 'Employable' else 'badge-amber' }}">
+                            {{ r.prediction }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif view == 'at-risk' %}
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">At-Risk Students (Less Employable)</p>
+        <p class="panel-sub">{{ at_risk_rows|length }} record(s) flagged for targeted skill coaching</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Avg Score</th>
+                    <th>Skills Needing Improvement (≤ 3)</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in at_risk_rows %}
+                <tr>
+                    <td style="font-weight: 600;">{{ r.student_id }}</td>
+                    <td style="font-weight: 600; color: #ad1457;">{{ r.full_name }}</td>
+                    <td><strong>{{ r.avg_score }}/5</strong></td>
+                    <td>
+                        {% for w in r.weak_skills %}
+                            <span class="weak-tag">{{ w }}</span>
+                        {% else %}
+                            <span style="color: #9e7b87; font-size: 12px;">Model pattern flag</span>
+                        {% endfor %}
+                    </td>
+                    <td style="white-space: nowrap; font-size: 12px; color: #9e7b87;">{{ r.assessment_date }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 40px; color: #9e7b87;">
+                        No at-risk students found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif view == 'rate' %}
+<div class="charts-two">
+    <div class="panel">
+        <div class="panel-header">
+            <p class="panel-title">Student Employability Distribution</p>
+            <p class="panel-sub">Based on {{ "{:,}".format(dataset_stats.total) }} dataset records</p>
+            <div class="p-divider"></div>
+        </div>
+        <div class="chart-box" style="height: 260px;">
+            <canvas id="rateDatasetChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <p class="panel-title">Database Assessment Distribution</p>
+            <p class="panel-sub">Based on {{ total }} database record(s)</p>
+            <div class="p-divider"></div>
+        </div>
+        <div class="chart-box" style="height: 260px;">
+            <canvas id="rateLiveChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% elif view == 'performance' %}
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Proficiency Rate per Skill (% Scoring 4 or 5)</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="chart-box">
+        <canvas id="perfBarChart"></canvas>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Skill Performance Summary</p>
+        <div class="p-divider"></div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Average</th>
+                    <th>Min Score</th>
+                    <th>Max Score</th>
+                    <th>Proficiency (4–5)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in skill_averages %}
+                <tr>
+                    <td style="font-weight: 600;">{{ s.label }}</td>
+                    <td><strong>{{ s.avg }}/5</strong></td>
+                    <td>{{ s.min }}</td>
+                    <td>{{ s.max }}</td>
+                    <td><span class="badge badge-pink">{{ s.strong_pct }}%</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const skillLabels = {{ skill_averages | map(attribute='label') | list | tojson }};
+const empAvgs     = {{ skill_averages | map(attribute='emp_avg') | list | tojson }};
+const lessAvgs    = {{ skill_averages | map(attribute='less_avg') | list | tojson }};
+const strongPcts  = {{ skill_averages | map(attribute='strong_pct') | list | tojson }};
+
+const cmpCanvas = document.getElementById('skillsCompareChart');
+if (cmpCanvas) {
+    new Chart(cmpCanvas, {
+        type: 'bar',
+        data: {
+            labels: skillLabels,
+            datasets: [
+                {
+                    label: 'Employable Avg',
+                    data: empAvgs,
+                    backgroundColor: 'rgba(102, 187, 106, 0.75)',
+                    borderColor: '#43a047',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Less Employable Avg',
+                    data: lessAvgs,
+                    backgroundColor: 'rgba(240, 98, 146, 0.7)',
+                    borderColor: '#ad1457',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 5 } }
+        }
+    });
+}
+
+const rateDs = document.getElementById('rateDatasetChart');
+if (rateDs) {
+    new Chart(rateDs, {
+        type: 'doughnut',
+        data: {
+            labels: ['Employable', 'Less Employable'],
+            datasets: [{
+                data: [{{ dataset_stats.employable | tojson }}, {{ dataset_stats.less_employable | tojson }}],
+                backgroundColor: ['#a5d6a7', '#f8bbd0'],
+                borderColor: ['#66bb6a', '#f06292'],
+                borderWidth: 2
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%' }
+    });
+}
+
+const rateLv = document.getElementById('rateLiveChart');
+if (rateLv) {
+    new Chart(rateLv, {
+        type: 'doughnut',
+        data: {
+            labels: ['Employable', 'Less Employable'],
+            datasets: [{
+                data: [{{ employable | tojson }}, {{ less_employable | tojson }}],
+                backgroundColor: ['#a5d6a7', '#f8bbd0'],
+                borderColor: ['#66bb6a', '#f06292'],
+                borderWidth: 2
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%' }
+    });
+}
+
+const perfCanvas = document.getElementById('perfBarChart');
+if (perfCanvas) {
+    new Chart(perfCanvas, {
+        type: 'bar',
+        data: {
+            labels: skillLabels,
+            datasets: [{
+                label: '% Scoring 4 or 5',
+                data: strongPcts,
+                backgroundColor: 'rgba(240, 98, 146, 0.78)',
+                borderColor: '#ad1457',
+                borderWidth: 1.5,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,493 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Dashboard — Employability Prediction{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+    /* ── STAT CARDS ── */
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.94);
+        border-radius: 20px;
+        padding: 22px 20px;
+        box-shadow: 0 8px 28px rgba(173,20,87,0.08);
+        border: 1px solid rgba(255,255,255,0.85);
+        transition: transform 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-3px); }
+
+    .stat-card .icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-card .s-label {
+        font-size: 10px; font-weight: 600; color: #c48a9a;
+        letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px;
+    }
+
+    .stat-card .s-value { font-size: 32px; font-weight: 700; color: #880e4f; line-height: 1; }
+    .stat-card .s-pct   { font-size: 12px; color: #9e7b87; margin-top: 4px; }
+
+    /* ── ANALYTICS ROW ── */
+    .analytics-row {
+        display: grid;
+        grid-template-columns: 1fr 240px;
+        gap: 24px;
+        align-items: start;
+        margin-bottom: 24px;
+    }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .chart-card-wrap {
+        max-width: 270px;
+        height: 240px;
+        margin: 0 auto;
+    }
+
+    .dataset-stat-pills {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+    }
+
+    .dataset-pill {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 50px;
+    }
+
+    .dataset-pill.emp  { background: #e8f5e9; color: #2e7d32; }
+    .dataset-pill.less { background: #fce4ec; color: #ad1457; }
+
+    .pct-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .pct-ring-card {
+        background: rgba(255,255,255,0.94);
+        border-radius: 20px; padding: 22px 20px; text-align: center;
+        box-shadow: 0 8px 28px rgba(173,20,87,0.08);
+        border: 1px solid rgba(255,255,255,0.85);
+    }
+
+    .pct-ring-card .p-icon { font-size: 26px; margin-bottom: 6px; }
+    .pct-ring-card .p-pct  { font-size: 32px; font-weight: 700; line-height: 1; }
+    .pct-ring-card .p-lbl  {
+        font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+        text-transform: uppercase; margin-top: 4px;
+    }
+
+    .pct-ring-card.emp  .p-pct { color: #2e7d32; }
+    .pct-ring-card.emp  .p-lbl { color: #66bb6a; }
+    .pct-ring-card.less .p-pct { color: #e65100; }
+    .pct-ring-card.less .p-lbl { color: #ffa726; }
+
+    /* ── SKILL BARS ── */
+    .skill-row {
+        display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+
+    .skill-name {
+        width: 170px; flex-shrink: 0;
+        font-size: 12px; font-weight: 600; color: #4a1942;
+    }
+
+    .skill-bar-bg {
+        flex: 1; height: 12px;
+        background: #f8e1e9; border-radius: 50px; overflow: hidden;
+    }
+
+    .skill-bar-fill {
+        height: 100%; border-radius: 50px; transition: width 1s ease;
+    }
+
+    .bar-excellent { background: linear-gradient(90deg, #66bb6a, #43a047); }
+    .bar-good      { background: linear-gradient(90deg, #9ccc65, #689f38); }
+    .bar-fair      { background: linear-gradient(90deg, #ffa726, #f57c00); }
+    .bar-poor      { background: linear-gradient(90deg, #ef5350, #c62828); }
+
+    .skill-avg {
+        width: 92px; flex-shrink: 0; text-align: right;
+        font-size: 12px; font-weight: 600;
+    }
+
+    .avg-excellent { color: #2e7d32; }
+    .avg-good      { color: #558b2f; }
+    .avg-fair      { color: #e65100; }
+    .avg-poor      { color: #c62828; }
+
+    /* ── WEAKNESSES ── */
+    .weakness-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+
+    .weakness-card {
+        background: linear-gradient(135deg, #fff0f5, #fce4ec);
+        border: 1.5px solid #f8bbd0; border-radius: 14px;
+        padding: 16px 18px; display: flex; gap: 10px; align-items: flex-start;
+    }
+
+    .weakness-card .w-rank {
+        width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+        background: linear-gradient(135deg, #f06292, #ad1457);
+        color: white; font-size: 12px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .weakness-card .w-skill { font-size: 13px; font-weight: 700; color: #880e4f; margin-bottom: 3px; }
+    .weakness-card .w-avg   { font-size: 11px; color: #9e7b87; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: linear-gradient(135deg, #f06292, #ad1457); }
+    thead th {
+        padding: 13px 16px; text-align: left;
+        font-size: 11px; font-weight: 600; color: white;
+        letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child  { border-radius: 0 12px 0 0; }
+
+    tbody tr { border-bottom: 1px solid #f8e1e9; transition: background 0.15s; }
+    tbody tr:hover { background: #fff5f8; }
+    tbody td { padding: 12px 16px; color: #4a1942; }
+    tbody td:first-child { color: #c48a9a; font-weight: 600; }
+
+    .no-data { text-align: center; padding: 36px; color: #c48a9a; font-size: 14px; }
+
+    @media (max-width: 1100px) {
+        .stat-row { grid-template-columns: repeat(2, 1fr); }
+        .analytics-row { grid-template-columns: 1fr; }
+        .charts-grid { grid-template-columns: 1fr; }
+        .pct-col { flex-direction: row; }
+        .weakness-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+        .stat-row { grid-template-columns: 1fr; }
+        .pct-col { flex-direction: column; }
+    }
+    /* MODEL ACCURACY CARDS */
+.model-accuracy-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.model-accuracy-card {
+    background: rgba(255,255,255,0.94);
+    border-radius: 20px;
+    padding: 22px 20px;
+    box-shadow: 0 8px 28px rgba(173,20,87,0.08);
+    border: 1px solid rgba(255,255,255,0.85);
+}
+
+.model-accuracy-card .s-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #880e4f;
+}
+
+@media (max-width: 560px) {
+    .model-accuracy-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-topbar">
+    <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Student Employability Analytics, Dataset Distribution &amp; Recent Predictions</p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="/admin/datasets/upload" class="btn btn-primary">📄 Upload Dataset</a>
+        <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">☰ Menu</button>
+    </div>
+</div>
+
+<!-- ── Stat Cards ── -->
+ <!-- ── Machine Learning Model Accuracy ── -->
+<div class="model-accuracy-row">
+
+    <div class="model-accuracy-card">
+        <div class="icon">🤖</div>
+        <p class="s-label">KNN Model Accuracy</p>
+        <p class="s-value">90.45%</p>
+        <p class="s-pct">K-Nearest Neighbors</p>
+    </div>
+
+    <div class="model-accuracy-card">
+        <div class="icon">🧠</div>
+        <p class="s-label">Naive Bayes Model Accuracy</p>
+        <p class="s-value">58.96%</p>
+        <p class="s-pct">Naive Bayes Classifier</p>
+    </div>
+
+</div>
+<div class="stat-row">
+    <div class="stat-card">
+        <div class="icon">👥</div>
+        <p class="s-label">Total Students</p>
+        <p class="s-value">{{ total_students }}</p>
+        <p class="s-pct">Registered &amp; imported</p>
+    </div>
+    <div class="stat-card">
+        <div class="icon">📝</div>
+        <p class="s-label">Total Assessments</p>
+        <p class="s-value">{{ total }}</p>
+        <p class="s-pct">All-time records</p>
+    </div>
+    <div class="stat-card">
+        <div class="icon">✅</div>
+        <p class="s-label">Employable</p>
+        <p class="s-value">{{ employable }}</p>
+        <p class="s-pct">{{ employable_pct }}% of total</p>
+    </div>
+    <div class="stat-card">
+        <div class="icon">📈</div>
+        <p class="s-label">Less Employable</p>
+        <p class="s-value">{{ less_employable }}</p>
+        <p class="s-pct">{{ less_pct }}% of total</p>
+    </div>
+</div>
+
+<!-- ── Analytics Row: Skill Bar Chart + Percentage Cards ── -->
+<div class="analytics-row" id="skill-analysis">
+    <div class="panel" style="margin-bottom: 0;">
+        <div class="panel-header">
+            <p class="panel-title">📊 Skill Averages Across All Students</p>
+            <p class="panel-sub">Average score per skill (out of 5) — lower scores indicate common weaknesses</p>
+            <div class="p-divider"></div>
+        </div>
+
+        {% if total > 0 %}
+            {% for skill in skill_averages %}
+                {% set avg = skill.avg %}
+                {% if avg >= 4.5 %}
+                    {% set bar_cls = "bar-excellent" %} {% set avg_cls = "avg-excellent" %} {% set lbl = "Excellent" %}
+                {% elif avg >= 3.5 %}
+                    {% set bar_cls = "bar-good" %} {% set avg_cls = "avg-good" %} {% set lbl = "Good" %}
+                {% elif avg >= 2.5 %}
+                    {% set bar_cls = "bar-fair" %} {% set avg_cls = "avg-fair" %} {% set lbl = "Fair" %}
+                {% else %}
+                    {% set bar_cls = "bar-poor" %} {% set avg_cls = "avg-poor" %} {% set lbl = "Weak" %}
+                {% endif %}
+
+                <div class="skill-row">
+                    <span class="skill-name">{{ skill.label }}</span>
+                    <div class="skill-bar-bg">
+                        <div class="skill-bar-fill {{ bar_cls }}" style="width: {{ ((avg / 5) * 100)|int }}%;"></div>
+                    </div>
+                    <span class="skill-avg {{ avg_cls }}">{{ avg }}/5 · {{ lbl }}</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-data">No assessment data yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="pct-col">
+        <div class="pct-ring-card emp">
+            <div class="p-icon">✅</div>
+            <div class="p-pct">{{ employable_pct }}%</div>
+            <div class="p-lbl">Employable</div>
+        </div>
+        <div class="pct-ring-card less">
+            <div class="p-icon">⚠️</div>
+            <div class="p-pct">{{ less_pct }}%</div>
+            <div class="p-lbl">Less Employable</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Doughnut Charts: Dataset Distribution + Live Assessments ── -->
+<div class="charts-grid" id="distribution">
+    <div class="panel" style="margin-bottom: 0;">
+        <div class="panel-header">
+            <p class="panel-title">🍩 Student Employability Distribution</p>
+            <p class="panel-sub">Based on {{ "{:,}".format(dataset_stats.total) }} dataset records</p>
+            <div class="p-divider"></div>
+        </div>
+        <div class="chart-card-wrap">
+            <canvas id="datasetChart"></canvas>
+        </div>
+        <div class="dataset-stat-pills">
+            <span class="dataset-pill emp">Employable: {{ "{:,}".format(dataset_stats.employable) }} ({{ dataset_stats.employable_pct }}%)</span>
+            <span class="dataset-pill less">Less Employable: {{ "{:,}".format(dataset_stats.less_employable) }} ({{ dataset_stats.less_pct }}%)</span>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-bottom: 0;">
+        <div class="panel-header">
+            <p class="panel-title">📈 Live Assessment Distribution</p>
+            <p class="panel-sub">Based on {{ total }} database assessment record(s)</p>
+            <div class="p-divider"></div>
+        </div>
+        {% if total > 0 %}
+        <div class="chart-card-wrap">
+            <canvas id="predictionChart"></canvas>
+        </div>
+        <div class="dataset-stat-pills">
+            <span class="dataset-pill emp">Employable: {{ employable }} ({{ employable_pct }}%)</span>
+            <span class="dataset-pill less">Less Employable: {{ less_employable }} ({{ less_pct }}%)</span>
+        </div>
+        {% else %}
+        <p class="no-data">No student assessments submitted yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── Most Common Weaknesses ── -->
+<div class="panel" id="weaknesses">
+    <div class="panel-header">
+        <p class="panel-title">⚠️ Most Common Skill Weaknesses</p>
+        <p class="panel-sub">The 3 skills with the lowest average scores across all students</p>
+        <div class="p-divider"></div>
+    </div>
+
+    {% if total > 0 and weaknesses %}
+    <div class="weakness-grid">
+        {% for w in weaknesses %}
+        <div class="weakness-card">
+            <div class="w-rank">{{ loop.index }}</div>
+            <div>
+                <p class="w-skill">{{ w.label }}</p>
+                <p class="w-avg">Average score: {{ w.avg }}/5</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-data">No data available yet.</p>
+    {% endif %}
+</div>
+
+<!-- ── Recent Assessments Table ── -->
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">🕒 Recent Student Assessments</p>
+        <p class="panel-sub">Last 10 records</p>
+        <div class="p-divider"></div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Name</th>
+                    <th>Student ID</th>
+                    <th>Prediction</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record['id'] }}</td>
+                    <td>{{ record['full_name'] }}</td>
+                    <td>{{ record['student_id'] }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-green' if record['prediction'] == 'Employable' else 'badge-amber' }}">
+                            {{ record['prediction'] }}
+                        </span>
+                    </td>
+                    <td>{{ record['assessment_date'] }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="no-data">No assessment records yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('datasetChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Employable', 'Less Employable'],
+        datasets: [{
+            data: [{{ dataset_stats.employable | tojson }}, {{ dataset_stats.less_employable | tojson }}],
+            backgroundColor: ['#a5d6a7', '#f8bbd0'],
+            borderColor:     ['#66bb6a', '#f06292'],
+            borderWidth: 2,
+            hoverOffset: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { font: { family: 'Poppins', size: 12 }, color: '#880e4f', padding: 14 }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(ctx) {
+                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+                        return ` ${ctx.label}: ${ctx.raw.toLocaleString()} (${pct}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+
+const employableCount     = {{ employable | tojson }};
+const lessEmployableCount = {{ less_employable | tojson }};
+const predictionCanvas    = document.getElementById('predictionChart');
+
+if (predictionCanvas) {
+    new Chart(predictionCanvas, {
+        type: 'doughnut',
+        data: {
+            labels: ['Employable', 'Less Employable'],
+            datasets: [{
+                data: [employableCount, lessEmployableCount],
+                backgroundColor: ['#a5d6a7', '#f8bbd0'],
+                borderColor:     ['#66bb6a', '#f06292'],
+                borderWidth: 2,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: 'Poppins', size: 12 }, color: '#880e4f', padding: 14 }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

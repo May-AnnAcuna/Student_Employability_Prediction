@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Employability Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 420px 380px;
+            gap: 28px;
+            align-items: stretch;
+            max-width: 840px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            padding: 46px 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(173, 20, 87, 0.12), 0 4px 16px rgba(173, 20, 87, 0.08);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            animation: fadeUp 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            box-shadow: 0 8px 24px rgba(173, 20, 87, 0.3);
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #880e4f;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #880e4f;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #9e7b87;
+            margin-bottom: 32px;
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: #9e7b87;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 14px;
+            border: none;
+            transition: all 0.25s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white;
+            box-shadow: 0 6px 20px rgba(173, 20, 87, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(173, 20, 87, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #ad1457;
+            border: 2px solid #f06292;
+        }
+
+        .btn-outline:hover {
+            background: #fff0f5;
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #f06292, #ad1457);
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .admin-link {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #c48a9a;
+        }
+
+        .admin-link a {
+            color: #ad1457;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .admin-link a:hover { text-decoration: underline; }
+
+        .chart-box {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 18px;
+        }
+
+        .chart-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .mini-stat {
+            padding: 10px 12px;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .mini-stat.emp {
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+        }
+
+        .mini-stat.less {
+            background: #fce4ec;
+            border: 1px solid #f8bbd0;
+        }
+
+        .mini-stat .ms-pct {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .mini-stat.emp .ms-pct { color: #2e7d32; }
+        .mini-stat.less .ms-pct { color: #ad1457; }
+
+        .mini-stat .ms-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #5d4049;
+            margin-top: 2px;
+        }
+
+        .mini-stat .ms-count {
+            font-size: 11px;
+            color: #8c6b76;
+        }
+
+        @media (max-width: 860px) {
+            .container {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="logo-icon">🎓</div>
+        <h1>Student Employability<br>Prediction System</h1>
+        <div class="divider"></div>
+        <p class="subtitle">Predict your future. Begin your journey.</p>
+
+        <a href="/login" class="btn btn-primary">Student Login</a>
+        <a href="/register" class="btn btn-outline">Create an Account</a>
+
+        <p class="admin-link"><a href="/admin/login">Administrator Login →</a></p>
+    </div>
+
+    <div class="card">
+        <h2>Student Employability Distribution</h2>
+        <div class="divider"></div>
+        <p class="chart-subtitle">Based on {{ "{:,}".format(dataset_stats.total) }} dataset records</p>
+
+        <div class="chart-box">
+            <canvas id="datasetDistributionChart"></canvas>
+        </div>
+
+        <div class="chart-stats">
+            <div class="mini-stat emp">
+                <p class="ms-pct">{{ dataset_stats.employable_pct }}%</p>
+                <p class="ms-label">Employable</p>
+                <p class="ms-count">{{ "{:,}".format(dataset_stats.employable) }} students</p>
+            </div>
+            <div class="mini-stat less">
+                <p class="ms-pct">{{ dataset_stats.less_pct }}%</p>
+                <p class="ms-label">Less Employable</p>
+                <p class="ms-count">{{ "{:,}".format(dataset_stats.less_employable) }} students</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+new Chart(document.getElementById('datasetDistributionChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Employable', 'Less Employable'],
+        datasets: [{
+            data: [{{ dataset_stats.employable | tojson }}, {{ dataset_stats.less_employable | tojson }}],
+            backgroundColor: ['#a5d6a7', '#f8bbd0'],
+            borderColor: ['#66bb6a', '#f06292'],
+            borderWidth: 2,
+            hoverOffset: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    font: { family: 'Poppins', size: 12 },
+                    color: '#880e4f',
+                    padding: 14
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(ctx) {
+                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+                        return ` ${ctx.label}: ${ctx.raw.toLocaleString()} (${pct}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>

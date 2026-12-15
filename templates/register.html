@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Employability Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.93);
+            backdrop-filter: blur(12px);
+            padding: 48px 42px;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(173,20,87,0.12), 0 4px 16px rgba(173,20,87,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 24px;
+            box-shadow: 0 8px 24px rgba(173,20,87,0.3);
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #880e4f;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #9e7b87;
+            margin-bottom: 8px;
+        }
+
+        .divider {
+            width: 36px;
+            height: 3px;
+            background: linear-gradient(90deg, #f06292, #ad1457);
+            border-radius: 2px;
+            margin: 0 auto 28px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #ad1457;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #f8bbd0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            background: #fff9fb;
+            color: #4a1942;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #f06292;
+            box-shadow: 0 0 0 3px rgba(240,98,146,0.15);
+            background: #fff;
+        }
+
+        input::placeholder { color: #d4a7b6; font-size: 13px; }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 14px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(173,20,87,0.3);
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(173,20,87,0.4);
+        }
+
+        .msg {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        .links {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 13px;
+            color: #9e7b87;
+        }
+
+        .links a {
+            color: #ad1457;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-icon">✨</div>
+    <h1>Create Account</h1>
+    <p class="subtitle">Student Employability Prediction System</p>
+    <div class="divider"></div>
+
+    <form method="POST" action="/register">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="full_name" placeholder="e.g. Juan dela Cruz" required>
+        </div>
+
+        <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" name="student_id" placeholder="e.g. 2024-00123" required>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="e.g. juan@email.com" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="At least 6 characters" required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="Re-enter your password" required>
+        </div>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    {% if error %}
+        <p class="msg">{{ error }}</p>
+    {% endif %}
+
+    <p class="links">Already have an account? <a href="/login">Log in here</a></p>
+</div>
+</body>
+</html>

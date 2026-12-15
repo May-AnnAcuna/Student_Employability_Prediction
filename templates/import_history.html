@@ -1,0 +1,97 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Import History — Admin{% endblock %}
+
+{% block page_styles %}
+<style>
+    .table-wrap { overflow-x: auto; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 760px;
+    }
+
+    thead tr { background: linear-gradient(135deg, #f06292, #ad1457); }
+
+    thead th {
+        padding: 13px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: white;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child  { border-radius: 0 12px 0 0; }
+
+    tbody tr { border-bottom: 1px solid #f8e1e9; transition: background 0.15s; }
+    tbody tr:hover { background: #fff5f8; }
+    tbody td { padding: 12px 14px; color: #4a1942; }
+    tbody td:first-child { color: #c48a9a; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-topbar">
+    <div>
+        <h1 class="page-title">Import History</h1>
+        <p class="page-subtitle">Log of all CSV and Excel dataset imports into the system</p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="/admin/datasets/upload" class="btn btn-primary">+ Upload Dataset</a>
+        <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">☰ Menu</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <p class="panel-title">Dataset Import Logs</p>
+        <p class="panel-sub">Total batches: {{ imports|length }}</p>
+        <div class="p-divider"></div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Filename</th>
+                    <th>Total Rows</th>
+                    <th>Imported</th>
+                    <th>Updated</th>
+                    <th>Skipped</th>
+                    <th>Duplicate Mode</th>
+                    <th>Status</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for imp in imports %}
+                <tr>
+                    <td>{{ imp['id'] }}</td>
+                    <td style="font-weight: 600; color: #ad1457;">{{ imp['filename'] }}</td>
+                    <td>{{ imp['total_rows'] }}</td>
+                    <td><span class="badge badge-green">{{ imp['imported_rows'] }}</span></td>
+                    <td><span class="badge badge-pink">{{ imp['updated_rows'] }}</span></td>
+                    <td><span class="badge badge-amber">{{ imp['skipped_rows'] }}</span></td>
+                    <td style="text-transform: capitalize;">{{ imp['duplicate_mode'] }}</td>
+                    <td><span class="badge badge-green">{{ imp['status'] }}</span></td>
+                    <td>{{ imp['imported_at'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #9e7b87;">
+                        No dataset import history recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

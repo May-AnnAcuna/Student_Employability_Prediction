@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — Employability Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a0a1e 0%, #2d1030 50%, #1a0a1e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(16px);
+            padding: 50px 44px;
+            width: 390px;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 26px;
+            box-shadow: 0 8px 28px rgba(173,20,87,0.5);
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 8px;
+        }
+
+        .divider {
+            width: 36px;
+            height: 3px;
+            background: linear-gradient(90deg, #f06292, #ad1457);
+            border-radius: 2px;
+            margin: 0 auto 30px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #f06292;
+            margin-bottom: 7px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid rgba(240,98,146,0.25);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255,255,255,0.07);
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #f06292;
+            box-shadow: 0 0 0 3px rgba(240,98,146,0.2);
+            background: rgba(255,255,255,0.1);
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.3); font-size: 13px; }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 14px;
+            background: linear-gradient(135deg, #f06292, #ad1457);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(173,20,87,0.5);
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(173,20,87,0.6);
+        }
+
+        .msg {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(198, 40, 40, 0.15);
+            color: #ef9a9a;
+            border: 1px solid rgba(198,40,40,0.2);
+        }
+
+        .student-link {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .student-link a {
+            color: rgba(240,98,146,0.7);
+            text-decoration: none;
+        }
+
+        .student-link a:hover { color: #f06292; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-icon">🔐</div>
+    <h1>Admin Login</h1>
+    <p class="subtitle">Student Employability Prediction System</p>
+    <div class="divider"></div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" required placeholder="Enter username">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Enter password">
+        </div>
+
+        <button type="submit">Sign In as Admin</button>
+    </form>
+
+    {% if error %}
+        <p class="msg">{{ error }}</p>
+    {% endif %}
+
+    <p class="student-link"><a href="/login">← Student Login</a></p>
+</div>
+</body>
+</html>
